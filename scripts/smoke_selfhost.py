@@ -45,8 +45,23 @@ def http_json(url: str, payload: dict | None = None, timeout: int = 15) -> tuple
         return e.code, {}
 
 
-def run(port: int, wait_s: int = 90) -> list[str]:
+def build(timeout: int = 900) -> list[str]:
+    """Собрать образ из текущего кода: иначе «проверка запуска» проверяет старый образ.
+
+    29.11.2026: смоук поднимал уже собранный образ, то есть мог подтверждать прошлую сборку.
+    """
+    proc = subprocess.run(["docker", "compose", "build"], cwd=ROOT, capture_output=True,
+                          text=True, timeout=timeout)
+    tail = (proc.stdout + proc.stderr).strip().splitlines()[-3:]
+    return [] if proc.returncode == 0 else [f"docker compose build: {' | '.join(tail)[:200]}"]
+
+
+def run(port: int, wait_s: int = 90, do_build: bool = False) -> list[str]:
     """Поднять, дождаться, проверить. Возвращает список проблем (пусто — всё хорошо)."""
+    if do_build:
+        problems = build()
+        if problems:
+            return problems
     env = {"DRIFT_PORT": str(port)}
     problems: list[str] = []
     up = subprocess.run(["docker", "compose", "up", "-d"], cwd=ROOT, env={**__import__("os").environ, **env},
@@ -87,9 +102,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=0, help="0 — первый свободный")
     ap.add_argument("--keep", action="store_true")
+    ap.add_argument("--build", action="store_true", help="собрать образ из текущего кода перед запуском")
     a = ap.parse_args()
     port = a.port or free_port()
-    problems = run(port)
+    problems = run(port, do_build=a.build)
     if not a.keep:
         subprocess.run(["docker", "compose", "down"], cwd=ROOT, capture_output=True, text=True, timeout=180)
     print(f"порт {port} · проблем: {len(problems)}")
