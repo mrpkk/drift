@@ -146,7 +146,7 @@ def test_port_override_is_documented_and_used(compose):
     text = Path("docker-compose.yml").read_text(encoding="utf-8")
     assert re.search(r"DRIFT_PORT", text), "compose должен читать DRIFT_PORT"
     readme = Path("README.md").read_text(encoding="utf-8")
-    assert "DRIFT_PORT=18095 docker compose up -d" in readme
+    assert "DRIFT_PORT=28095 docker compose up -d" in readme, "пример должен использовать свободный порт"
     assert "curl -s http://127.0.0.1:8095/health" in readme or "/health" in readme
 
 
@@ -232,3 +232,11 @@ def test_x402_network_aliases_do_not_break_v1():
     assert NETWORK_ALIASES["base"] == "eip155:8453"
     compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
     assert 'DRIFT_X402_NETWORK:-base-sepolia' in compose, "дефолт должен работать с встроенным facilitator"
+
+
+def test_readme_tells_how_to_find_a_free_port():
+    """28.11.2026: на машине заняты и 8095, и 18095 — совет «DRIFT_PORT=18095» не работал."""
+    text = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+    assert "ss -tlnp" in text, "нет команды проверки занятости порта"
+    assert "DRIFT_PORT=28095" in text, "нет заведомо свободного примера порта"
+    assert "18095" not in text.split("Port already taken")[1][:400], "старый занятый порт всё ещё советуют"

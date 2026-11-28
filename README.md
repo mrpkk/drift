@@ -39,7 +39,18 @@ curl -s -X POST http://127.0.0.1:8095/mcp -H 'content-type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
-Port already taken? `DRIFT_PORT=18095 docker compose up -d` — наружу по-прежнему только `127.0.0.1`.
+Port already taken? Check first, then pick a free one:
+
+```bash
+ss -tlnp | grep ':8095' || echo "8095 свободен"
+DRIFT_PORT=28095 docker compose up -d      # наружу по-прежнему только 127.0.0.1
+curl -s http://127.0.0.1:28095/health
+```
+
+Если `ss` показывает `python3 .../drift/http_server.py --http 8095` — drift уже запущен как системный
+сервис на этой машине; контейнер ему не нужен, проверяйте `http://127.0.0.1:8095/health` напрямую.
+28.11.2026: на этой машине 8095 занят сервисом, а 18095 — статическим `http.server`, поэтому в примере
+свободный 28095.
 
 Проверено 22.11.2026 на чистой машине: `docker compose build` → `up -d` → контейнер
 `Up (healthy)` (23.11.2026: проверено живьём — `Up 23 seconds (healthy)`, `/health` 200 за 4 мс),
