@@ -240,3 +240,14 @@ def test_readme_tells_how_to_find_a_free_port():
     assert "ss -tlnp" in text, "нет команды проверки занятости порта"
     assert "DRIFT_PORT=28095" in text, "нет заведомо свободного примера порта"
     assert "18095" not in text.split("Port already taken")[1][:400], "старый занятый порт всё ещё советуют"
+
+
+def test_readme_explains_upgrade_backup_and_repair():
+    """29.11.2026: гайд описывал первый запуск, но не отвечал «как обновиться», «как забэкапить»,
+    «почему unhealthy». Для self-host это первые три вопроса после установки."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for heading in ("## Requirements", "## Upgrade", "## Backup and restore", "## Troubleshooting"):
+        assert heading in readme, f"в README нет раздела {heading}"
+    assert "docker compose up -d --build" in readme.split("## Upgrade", 1)[1]
+    assert "drift_drift-state" in readme, "бэкап должен называть реальный том"
+    assert "address already in use" in readme and "unhealthy" in readme

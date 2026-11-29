@@ -749,3 +749,23 @@ ok: контейнер поднялся healthy, /health 200, tools/list отв�
 
 **Что это меняет:** «проверка запуска» из README теперь означает ровно то, что написано: свежая сборка →
 healthy → `/health` → `tools/list` → остановка. Один прогон, один ответ.
+
+## 29.11.2026 — self-host гайд: был только первый запуск
+
+**Проверяемый пункт 1: запуск по README действительно работает.** `docker compose config -q` → ok;
+`scripts/smoke_selfhost.py` (свободный порт 28095): контейнер поднялся **healthy**, `/health` → **200**,
+`tools/list` отвечает — «проблем: 0». Локальный сервис на 8095 тоже отвечает **200**.
+
+**Проверяемый пункт 2: в гайде не было трёх вопросов, которые задают после установки.** Добавлены
+разделы **Requirements** (Docker 24+, Compose v2, 256 МБ, порт), **Upgrade** (`git pull` → `up -d --build`,
+том переживает), **Backup and restore** (tar тома `drift_drift-state`, восстановление в свежий том) и
+**Troubleshooting** (порт занят, unhealthy, `Permission denied` на `/data/a`, mainnet-фасилитатор).
+Имя тома проверено живьём: `docker volume ls` → **`drift_drift-state`**, как в команде.
+
+**Проверяемый пункт 3: гайд под тестом.** `test_readme_explains_upgrade_backup_and_repair` требует все
+четыре раздела, команду обновления, настоящее имя тома и оба симптома из таблицы. Весь suite — **233
+passed** (было 232).
+
+**Рынок (29.11.2026):** docs.docker.com/compose — 200, compose-file reference — 200, hub.docker.com — 200.
+Формат «четыре команды + upgrade/backup/troubleshooting» — то, что просят в issues у self-host
+продуктов; у нас теперь он полный.

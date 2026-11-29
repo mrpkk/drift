@@ -86,6 +86,50 @@ docker run --rm -i drift-mandate:local python3 mcp_server.py
 Nothing else is required: no database, no external service, no keys to fetch at build
 time. If the container is unhealthy, `docker compose logs drift` shows the reason.
 
+## Requirements
+
+- Docker Engine 24+ with Compose v2 (`docker compose version`), Linux/macOS/Windows.
+- ~256 MB RAM, 100 MB disk. No database, no external service, no build-time secrets.
+- A free TCP port — the default `8095` binds to `127.0.0.1` only.
+
+## Upgrade
+
+```bash
+git pull
+docker compose up -d --build        # пересобирает образ, том не трогает
+docker compose ps                   # снова Up (healthy)
+curl -s http://127.0.0.1:8095/health
+```
+
+The `drift-state` volume survives rebuilds: `/data/a/payments.json` (payment journal) is not lost.
+Free-tier counters and sessions are in memory and reset — expected, it is written above.
+
+## Backup and restore
+
+```bash
+# backup: one tar of the state volume
+docker run --rm -v drift_drift-state:/data -v "$PWD":/backup alpine \
+  tar -czf /backup/drift-state-$(date +%F).tar.gz -C /data .
+
+# restore into a fresh volume
+docker compose down
+docker run --rm -v drift_drift-state:/data -v "$PWD":/backup alpine \
+  sh -c 'rm -rf /data/* && tar -xzf /backup/drift-state-2026-11-29.tar.gz -C /data'
+docker compose up -d
+```
+
+`docker volume ls | grep drift` shows the real volume name; if the project directory has a different
+name, the volume prefix differs too.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `bind: address already in use` | port 8095 занят (часто системным drift) | `ss -tlnp \| grep 8095`, затем `DRIFT_PORT=28095 docker compose up -d` |
+| container `unhealthy` | сервер не отвечает на `/health` | `docker compose logs drift` — там причина; `curl -s http://127.0.0.1:8095/health` |
+| `Permission denied` на `/data/a` | том создан `root:root` (старый compose без шага `setpriv`) | пересоздать том: `docker compose down -v` (сотрёт журнал) или починить права на `/data` |
+| x402 падает на mainnet | bundled facilitator не обслуживает Base mainnet | задать `DRIFT_X402_NETWORK=eip155:8453` и `DRIFT_X402_FACILITATOR=<mainnet>` |
+
 ## The gap
 
 An agent is granted a mandate: who to pay, how much, in which currency, until when.
