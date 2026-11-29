@@ -262,3 +262,11 @@ def test_backup_commands_use_the_product_image():
     backup = readme.split("## Backup and restore", 1)[1]
     assert "drift-mandate:local" in backup
     assert "alpine" not in backup, "бэкап снова зависит от чужого образа"
+
+
+def test_readme_says_restore_was_verified_with_ownership():
+    """29.11.2026: бэкап проверяли, восстановление — нет; права 10001 после restore важны для журнала."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    section = readme.split("## Backup and restore", 1)[1].split("## Troubleshooting", 1)[0]
+    assert "Восстановление проверено" in section
+    assert "10001" in section
