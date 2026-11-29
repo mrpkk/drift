@@ -98,6 +98,29 @@ SUB_GATE: X402Gate | None = None
 LIMITER: RateLimiter | None = None  # создаётся в main(); None = без лимита
 __version__ = "0.1.0"
 HEALTH_PATH = "/health"
+
+
+def readiness() -> dict:
+    """Готов ли сервис работать, а не только отвечать.
+
+    30.11.2026: `/health` отдавал статичное `{"status":"ok"}` — контейнер мог быть «здоров»,
+    хотя том состояния не смонтирован и журнал платежей писать некуда. Проверяем каталог состояния:
+    он должен существовать и быть доступен на запись.
+    """
+    state_dir = os.environ.get(X402_STATE_DIR_ENV, "").strip()
+    if not state_dir:
+        return {"ready": True, "state_dir": None,
+                "note": "DRIFT_STATE_DIR не задан: состояние в памяти процесса"}
+    path = pathlib.Path(state_dir)
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+        probe = path / ".ready-probe"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink(missing_ok=True)
+        return {"ready": True, "state_dir": state_dir, "writable": True}
+    except OSError as exc:
+        return {"ready": False, "state_dir": state_dir, "writable": False,
+                "error": type(exc).__name__}
 SUBSCRIBE_PATH = "/subscribe"
 
 
@@ -239,7 +262,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802
         if self.path.rstrip("/") == HEALTH_PATH:
             self._send(200, json.dumps(
-                {"status": "ok", "service": "drift", "version": __version__},
+                {"status": "ok", "service": "drift", "version": __version__, **readiness()},
                 ensure_ascii=False).encode())
             return
         if self.path.split("?")[0].rstrip("/") == SUBSCRIBE_PATH:
@@ -430,7 +453,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path.rstrip("/") == HEALTH_PATH:
             self._send(200, json.dumps(
-                {"status": "ok", "service": "drift", "version": __version__},
+                {"status": "ok", "service": "drift", "version": __version__, **readiness()},
                 ensure_ascii=False).encode())
             return
         if self.path.rstrip("/") == "/.well-known/glama.json":

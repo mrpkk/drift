@@ -39,6 +39,10 @@ curl -s -X POST http://127.0.0.1:8095/mcp -H 'content-type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
+`/health` reports readiness, not just liveness: `{"status":"ok", "ready":true, "state_dir":"/data/a",
+"writable":true}`. If the state volume is missing or read-only, `ready` is **false** and the container's
+healthcheck goes unhealthy — otherwise drift would answer "ok" while being unable to write its payment log.
+
 **Measured 29.11.2026** on this machine: `docker compose up -d --build` → container `Up (healthy)` in
 under 40 seconds, `/health` **200**, PID 1 runs as **uid 10001**, `/data/a` owned by 10001 — the three
 promises above were checked by running, not by reading the file.
