@@ -865,3 +865,26 @@ Engineering» — 200, `docs.docker.com/compose/how-tos/healthcheck/` — **404*
 **Рынок (30.11.2026):** Kubernetes liveness/readiness probes — 200, Dockerfile HEALTHCHECK — 200,
 12factor «disposability» — 200. Все три разделяют «процесс жив» и «может обслуживать»: теперь это
 разделение есть и у нас.
+
+## 30.11.2026 — readiness проверили в контейнере, а не только на хосте
+
+**Проверяемый пункт 1: образ пересобран и даёт `ready: true`.** Вчерашнюю правку `/health` я проверил
+тестами и живым сервисом на хосте, но **образ не пересобирал** — и записал это риском. Сегодня:
+`DRIFT_PORT=28097 docker compose up -d --build` → контейнер **`Up (healthy)`**, а `/health` внутри:
+`{"status":"ok","service":"drift","version":"0.1.0","ready":true,"state_dir":"/data/a","writable":true}`.
+То есть readiness работает именно там, где живёт том.
+
+**Проверяемый пункт 2: обратный случай тоже верен в образе.** Смонтировал `/data` **только для чтения**
+и спросил readiness: `ready: False`, `writable: False`, `error: OSError`. Обещание «при недоступном томе
+контейнер unhealthy» выполняется в контейнере, а не только в теории.
+
+**Проверяемый пункт 3: тест на образ, а не на функцию.** `tests/test_container_readiness.py` — 2 проверки:
+`docker run` с обычным томом даёт `ready True`/`writable True`; с read-only томом — `ready False`/
+`writable False`. Тесты требуют установленный docker (иначе skip), но не выдумывают результат.
+
+**Тесты:** +2; полный набор drift — **245 passed, 9 subtests**. **HTTP:** публичный `/health` — **200**;
+контейнер после проверки остановлен.
+
+**Рынок (30.11.2026):** Docker Compose project name — 200, 12factor «Processes» — 200, Kubernetes Secrets —
+200. Общее: проверка готовности должна исполняться в той же среде, где работает сервис, — иначе она
+проверяет не то.
