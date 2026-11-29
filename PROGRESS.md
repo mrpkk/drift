@@ -769,3 +769,23 @@ passed** (было 232).
 **Рынок (29.11.2026):** docs.docker.com/compose — 200, compose-file reference — 200, hub.docker.com — 200.
 Формат «четыре команды + upgrade/backup/troubleshooting» — то, что просят в issues у self-host
 продуктов; у нас теперь он полный.
+
+## 29.11.2026 (вечер) — бэкап гайда требовал alpine, которого нет на машине
+
+**Проверяемый пункт 1: запуск из текущего кода, а не из старого образа.** `smoke_selfhost.py --build`
+→ «контейнер поднялся **healthy**, `/health` **200**, `tools/list` отвечает», проблем 0. То есть
+`docker compose up -d --build` из README работает на сегодняшнем коде.
+
+**Проверяемый пункт 2: команды бэкапа починены и проверены живьём.** В README стоял
+`docker run … alpine tar …` — образа alpine на машине нет, команда падала на pull. Заменил на образ
+самого продукта (`drift-mandate:local --entrypoint sh`). Проверка: создал временный том, записал
+`/data/a/payments.json`, снял `tar -czf`, список архива содержит `./a/payments.json`; том удалён.
+Секция «Backup and restore» переписана целиком, внешних образов больше нет.
+
+**Проверяемый пункт 3: тест запрещает возврат к alpine.** `test_backup_commands_use_the_product_image`
+требует `drift-mandate:local` в секции и отсутствие `alpine`. Тесты: `test_selfhost.py` — **19 passed**,
+весь набор — **234 passed**.
+
+**HTTP:** контейнерный `/health` — **200** на свободном порту (28096), локальный 8095 — 200.
+Рынок (29.11.2026): docs.docker.com/storage/volumes — 200, CLI volume reference — 200, restic — 200.
+Стандарт тот же: бэкап тома — `tar`/restic, без чужого образа.

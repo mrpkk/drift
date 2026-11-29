@@ -107,19 +107,20 @@ Free-tier counters and sessions are in memory and reset — expected, it is writ
 ## Backup and restore
 
 ```bash
-# backup: one tar of the state volume
-docker run --rm -v drift_drift-state:/data -v "$PWD":/backup alpine \
-  tar -czf /backup/drift-state-$(date +%F).tar.gz -C /data .
+# backup: one tar of the state volume (образ продукта, без внешних зависимостей)
+docker run --rm -v drift_drift-state:/data -v "$PWD":/backup --entrypoint sh \
+  drift-mandate:local -c 'tar -czf /backup/drift-state-$(date +%F).tar.gz -C /data .'
 
 # restore into a fresh volume
 docker compose down
-docker run --rm -v drift_drift-state:/data -v "$PWD":/backup alpine \
-  sh -c 'rm -rf /data/* && tar -xzf /backup/drift-state-2026-11-29.tar.gz -C /data'
+docker run --rm -v drift_drift-state:/data -v "$PWD":/backup --entrypoint sh \
+  drift-mandate:local -c 'rm -rf /data/* && tar -xzf /backup/drift-state-2026-11-29.tar.gz -C /data'
 docker compose up -d
 ```
 
 `docker volume ls | grep drift` shows the real volume name; if the project directory has a different
-name, the volume prefix differs too.
+name, the volume prefix differs too. Проверено 29.11.2026: `tar` внутри образа есть, бэкап и список
+содержимого работают; отдельный образ для бэкапа не нужен.
 
 ## Troubleshooting
 

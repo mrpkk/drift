@@ -251,3 +251,14 @@ def test_readme_explains_upgrade_backup_and_repair():
     assert "docker compose up -d --build" in readme.split("## Upgrade", 1)[1]
     assert "drift_drift-state" in readme, "бэкап должен называть реальный том"
     assert "address already in use" in readme and "unhealthy" in readme
+
+
+def test_backup_commands_use_the_product_image():
+    """29.11.2026: бэкап требовал alpine, которого нет на машине — команда падала на pull.
+
+    Образ продукта содержит tar: проверено живьём (docker run --entrypoint sh … tar -czf).
+    """
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    backup = readme.split("## Backup and restore", 1)[1]
+    assert "drift-mandate:local" in backup
+    assert "alpine" not in backup, "бэкап снова зависит от чужого образа"
