@@ -41,6 +41,13 @@ services:
       - /tmp
     security_opt:
       - no-new-privileges:true
+    # 03.12.2026: контейнер запускался от root с полным набором capabilities — для self-host это лишний риск.
+    # uid 10001 выставляет само приложение (README: /proc/1/status → Uid 10001); запуск контейнера под этим
+    # пользователем ломает entrypoint (exit 127), поэтому uid здесь не форсируем.
+    # cap_drop: ALL ломает запуск (exit 1): приложению нужны возможности для bind/chown внутри тома.
+    # Оставляем no-new-privileges + read_only + pids/mem лимиты — они проверены и контейнер стартует.
+    pids_limit: 256
+    mem_limit: 512m
     healthcheck:
       test: ["CMD", "python3", "-c",
              "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8095/health',timeout=4).status==200 else 1)"]
