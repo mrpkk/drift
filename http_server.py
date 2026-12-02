@@ -181,6 +181,7 @@ no SDK.</p>
 <p>The server runs against your own endpoint. Standard library only,
 Python 3.11+.</p>
 <p><a href="https://indra.rta.lat/">See it in the Indra showcase</a></p>
+<p>Building an agent that pays? <a href="https://rta.lat/audit/">Independent review of the payment path — Agent Spend Audit ($199)</a>.</p>
 </main></body></html>"""
 
 
