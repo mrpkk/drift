@@ -33,6 +33,16 @@ docker compose exec drift ls -ld /data/a                     # owned by 10001
 ```bash
 git clone https://github.com/mrpkk/drift && cd drift
 docker compose up -d --build
+
+### Проверка гайда одной командой
+
+```bash
+bash scripts/selfhost_smoke.sh
+```
+
+Скрипт собирает образ заново, поднимает на свободном порту (28096), ждёт `healthy`, требует 200 на
+`/health` и гасит контейнер. Проверено 03.12.2026: образ 41 МБ, от сборки до 200 — около минуты.
+
 curl -s http://127.0.0.1:8095/health          # {"status": "ok", ...}
 docker compose ps                            # ждём Up (healthy), не просто Up
 curl -s -X POST http://127.0.0.1:8095/mcp -H 'content-type: application/json' \
