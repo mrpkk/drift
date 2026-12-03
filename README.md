@@ -110,6 +110,28 @@ time. If the container is unhealthy, `docker compose logs drift` shows the reaso
 - ~256 MB RAM, 100 MB disk. No database, no external service, no build-time secrets.
 - A free TCP port — the default `8095` binds to `127.0.0.1` only.
 
+## Environment variables
+
+Every variable the server reads. Unset ones fall back to the default in the last column, so a bare
+`docker compose up -d` is a working install.
+
+| Variable | What it changes | Default |
+|---|---|---|
+| `DRIFT_FREE_TIER_PER_DAY` | free checks per client per day | `100` |
+| `DRIFT_NO_RATE_LIMIT` | `1` disables the free quota (local testing only) | unset |
+| `DRIFT_BASE_URL` | public address used in sitemap and absolute links | `https://drift.rta.lat` |
+| `DRIFT_STATE_DIR` | directory for `payments.json` (the only thing that survives a restart) | `/data/a` in compose |
+| `DRIFT_X402_ENABLED` | `1` turns the paid rail on | `0` |
+| `DRIFT_X402_PAY_TO` | receiving address on Base | empty (paid rail stays off) |
+| `DRIFT_X402_NETWORK` | CAIP-2 network, e.g. `eip155:8453` for mainnet | `base-sepolia` |
+| `DRIFT_X402_FACILITATOR` | x402 facilitator URL | public test facilitator |
+| `DRIFT_X402_VERSION` | x402 protocol version passed to the gate | library default |
+| `DRIFT_X402_RESOURCE` | resource string advertised in the 402 response | request URL |
+| `DRIFT_SUB_SECRET` | HMAC secret for 30-day subscription tokens; without it the plan cannot be sold or verified | unset (plan disabled) |
+
+The free quota counters and sessions live in memory and reset on restart; only `payments.json` is on the
+volume. Do not expect the volume to remember quotas.
+
 ## Upgrade
 
 ```bash
