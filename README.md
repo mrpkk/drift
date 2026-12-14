@@ -9,6 +9,12 @@ signed mandate *before* it happens, not once at signing.
 
 Live: **<https://drift.rta.lat>** · MCP endpoint: **<https://drift.rta.lat/mcp>**
 
+## Why now (market, 2026)
+- MCP enterprise roadmap (Anthropic/AWS/Microsoft/OpenAI, 2026-04-06): authz/governance/audit gap.
+- Google Workspace (2026-11-25): confirmations, admin revoke, time-limited approvals for agents.
+**drift fit:** checks every action BEFORE execution against a signed mandate; returns allow/deny with reason; produces decision evidence.
+
+
 ```
 pip install drift          # or: pip install -e .
 python3 -m drift.http_server --http 8080
