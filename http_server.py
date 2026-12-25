@@ -215,9 +215,16 @@ def _llms() -> str:
         "- Continuous mandate enforcement, not a one-time signature check.\n"
         "- Rule-based decisions: same mandate + same action -> same allow/deny verdict.\n"
         "- Works as an MCP server (and HTTP API) for agent frameworks.\n\n"
+        "## Pricing\n"
+        "- Free: 100 checks/day, no key required.\n"
+        "- Pay-per-check: $0.005 USDC on Base (eip155:8453) via x402.\n"
+        "- Subscription: $9/month — unlimited checks, SLA, ledger export.\n\n"
         "## What it is not\n"
         "- Not a wallet, not a custodian, not a payment processor.\n"
-        "- Does not guarantee outcomes and does not give legal advice.\n"
+        "- Does not guarantee outcomes and does not give legal advice.\n\n"
+        "## Key pages\n"
+        "- Homepage: https://drift.rta.lat/\n"
+        "- Health: https://drift.rta.lat/health\n"
     )
 
 
