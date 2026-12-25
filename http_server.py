@@ -201,30 +201,28 @@ def _robots() -> str:
 
 
 def _llms() -> str:
-    """llms.txt: краткая карта для AI-агентов (GEO/AEO)."""
+    """llms.txt: краткая карта для AI-агентов (GEO/AEO). URLs берём из _base_url()."""
+    base = _base_url()
     return (
         "# drift — mandate enforcement for AI agents (MCP)\n\n"
         "> drift checks a proposed agent action against a signed mandate BEFORE it happens: "
         "allowed tools, spend limits, payees and expiry. If the action is outside the mandate, "
         "drift blocks it and returns the reason; every decision leaves evidence.\n\n"
-        "Canonical: https://drift.rta.lat/\n"
-        "MCP endpoint: https://drift.rta.lat/mcp (streamable HTTP, JSON-RPC 2.0: initialize, tools/list, tools/call)\n"
-        "Health: https://drift.rta.lat/health\n"
-        "Privacy: https://drift.rta.lat/privacy\n\n"
+        f"Canonical: {base}/\n"
+        f"MCP endpoint: {base}/mcp (streamable HTTP, JSON-RPC 2.0: initialize, tools/list, tools/call)\n"
+        f"Health: {base}/health\n"
+        f"Privacy: {base}/privacy\n\n"
         "## What it is\n"
         "- Continuous mandate enforcement, not a one-time signature check.\n"
         "- Rule-based decisions: same mandate + same action -> same allow/deny verdict.\n"
         "- Works as an MCP server (and HTTP API) for agent frameworks.\n\n"
         "## Pricing\n"
         "- Free: 100 checks/day, no key required.\n"
-        "- Pay-per-check: $0.005 USDC on Base (eip155:8453) via x402.\n"
-        "- Subscription: $9/month — unlimited checks, SLA, ledger export.\n\n"
+        "- Above the cap: 0.005 USDC per call on Base mainnet via x402.\n"
+        "- 30-day plan: 99 USDC one-time payment, no daily cap, no auto-renewal.\n\n"
         "## What it is not\n"
         "- Not a wallet, not a custodian, not a payment processor.\n"
-        "- Does not guarantee outcomes and does not give legal advice.\n\n"
-        "## Key pages\n"
-        "- Homepage: https://drift.rta.lat/\n"
-        "- Health: https://drift.rta.lat/health\n"
+        "- Does not guarantee outcomes and does not give legal advice.\n"
     )
 
 
