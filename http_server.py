@@ -200,6 +200,27 @@ def _robots() -> str:
             f"Sitemap: {_base_url()}/sitemap.xml\n")
 
 
+def _llms() -> str:
+    """llms.txt: краткая карта для AI-агентов (GEO/AEO)."""
+    return (
+        "# drift — mandate enforcement for AI agents (MCP)\n\n"
+        "> drift checks a proposed agent action against a signed mandate BEFORE it happens: "
+        "allowed tools, spend limits, payees and expiry. If the action is outside the mandate, "
+        "drift blocks it and returns the reason; every decision leaves evidence.\n\n"
+        "Canonical: https://drift.rta.lat/\n"
+        "MCP endpoint: https://drift.rta.lat/mcp (streamable HTTP, JSON-RPC 2.0: initialize, tools/list, tools/call)\n"
+        "Health: https://drift.rta.lat/health\n"
+        "Privacy: https://drift.rta.lat/privacy\n\n"
+        "## What it is\n"
+        "- Continuous mandate enforcement, not a one-time signature check.\n"
+        "- Rule-based decisions: same mandate + same action -> same allow/deny verdict.\n"
+        "- Works as an MCP server (and HTTP API) for agent frameworks.\n\n"
+        "## What it is not\n"
+        "- Not a wallet, not a custodian, not a payment processor.\n"
+        "- Does not guarantee outcomes and does not give legal advice.\n"
+    )
+
+
 def _sitemap() -> str:
     """Карта сайта: документы, а не endpoints."""
     base = _base_url()
@@ -478,6 +499,10 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.rstrip("/") == "/sitemap.xml":
             self._send(200, _sitemap().encode("utf-8"),
                        {"X-Content-Type": "application/xml; charset=utf-8"})
+            return
+        if self.path.rstrip("/") == "/llms.txt":
+            self._send(200, _llms().encode("utf-8"),
+                       {"X-Content-Type": "text/plain; charset=utf-8"})
             return
         if self.path.rstrip("/") == "":
             self._send(200, LANDING.encode("utf-8"),
