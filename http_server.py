@@ -231,7 +231,7 @@ def _sitemap() -> str:
     """Карта сайта: документы, а не endpoints."""
     base = _base_url()
     urls = "".join(
-        f"<url><loc>{base}{page}</loc></url>" for page in ("", "/health"))
+        f"<url><loc>{base}{page}</loc></url>" for page in ("", "/privacy"))
     return ('<?xml version="1.0" encoding="UTF-8"?>'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
             f"{urls}</urlset>")
