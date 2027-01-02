@@ -125,6 +125,7 @@ SUBSCRIBE_PATH = "/subscribe"
 
 
 LANDING = """<!doctype html><html lang="en"><head><meta charset=utf-8>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='%23E7C27E'%3EA%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>drift — mandate enforcement for AI agents (MCP)</title>
 <meta name="description" content="An MCP server that decides whether an agent was allowed to do what it did. Blocks the action instead of returning a flag nobody checks.">
@@ -236,6 +237,7 @@ def _sitemap() -> str:
             f"{urls}</urlset>")
 
 _PRIVACY_HTML = """<!doctype html><html lang="en"><head><meta charset=utf-8>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='%23E7C27E'%3EA%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>drift — privacy</title>
 <meta name="description" content="What drift stores and what it does not.">
